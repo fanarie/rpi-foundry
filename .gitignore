@@ -3,3 +3,4 @@ ansible/group_vars/all/passwords.yml
 ansible/group_vars/all/vault.yml
 ansible/files/FoundryVTT-*.zip
 ansible/files/generated
+inventory.*.ini

@@ -1,7 +1,7 @@
 ---
-domain_name: "yggdrasil.local"
+domain_name: "me.local"
 internal_host: "foundry.{{ domain_name }}"
-external_host: "iy1sixwy.fbxos.fr"
+external_host: "external.domain.fr"
 
 autostart: true
 
@@ -15,10 +15,10 @@ traefik:
   certificates:
     authority:
         name: "{{ domain_name }}"
-        common_name: "Yggdrasil Certificate Authority"
-        state: "MIDGARD"
-        organization: "YGGDRASIL"
-        organizational_unit: "YGGDRASIL.LOCAL"
+        common_name: "My Certificate Authority"
+        state: "FR"
+        organization: "ME"
+        organizational_unit: "ME.LOCAL"
 
     server:
         common_name: "{{ internal_host }}"
@@ -27,8 +27,5 @@ traefik:
           - "DNS:{{ external_host }}"
 
     clients:
-      - "phaelyn"
+      - "admin"
       - "visiteur"
-      - "gottagofarm"
-      - "galaad"
-      - "veikoon"
