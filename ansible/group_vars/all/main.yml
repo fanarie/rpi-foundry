@@ -3,19 +3,13 @@ domain_name: "yggdrasil.local"
 fqdn: "{{ hostname }}.{{ domain_name }}"
 internal_host: "{{ fqdn }}"
 external_hosts:
-  - "iy1sixwy.fbxos.fr"
+  - "external.domain"
 
 autostart: true
 
 foundry:
   version: "12.331"
-  port: 30000 
-
-homebrewery:
-  version: "3.14.2"
-  port: 8000
-  mongodb:
-    port: 27017
+  port: 30000
 
 caddy:
   port: 1337
@@ -34,5 +28,5 @@ caddy:
                           \ | map('join') | list ) }}"
 
     clients:
-      - "phaelyn"
+      - "admin"
       - "visiteur"

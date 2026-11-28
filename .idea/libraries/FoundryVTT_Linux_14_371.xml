@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="FoundryVTT-Linux-14.371">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/ansible/files/FoundryVTT-Linux-14.371.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
