@@ -1,0 +1,6 @@
+---
+- name: Install traefik
+  hosts: all
+  gather_facts: false
+  roles:
+    - "install_traefik"

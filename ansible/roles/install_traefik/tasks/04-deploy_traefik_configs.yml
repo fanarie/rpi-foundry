@@ -1,0 +1,149 @@
+---
+- name: Deploy traefik config
+  block:
+    - name: Create temp folder
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: "traefik"
+      register: traefik_tmp_dir
+      changed_when: false
+
+    - name: Create traefik folders infrastruture
+      ansible.builtin.file:
+        path: "{{ traefik_tmp_dir.path }}/{{ item }}"
+        state: directory
+        owner: "traefik"
+        group: "traefik"
+        mode: '750'
+      become: true
+      changed_when: false
+      with_items:
+        - "traefik"
+        - "traefik/etc"
+        - "traefik/etc/conf.d"
+        - "traefik/etc/ssl"
+        - "traefik/plugins-local"
+
+    - name: Create traefik cert-whitelist plugin
+      ansible.builtin.file:
+        path: "{{ traefik_tmp_dir.path }}/{{ item }}"
+        state: directory
+        owner: "traefik"
+        group: "traefik"
+        mode: '750'
+      become: true
+      changed_when: false
+      with_items:
+        - "traefik/plugins-local/src"
+        - "traefik/plugins-local/src/local"
+        - "traefik/plugins-local/src/local/cert-whitelist"
+
+    - name: Deploy traefik cert-whitelist plugin files
+      ansible.builtin.copy:
+        src: "cert-whitelist/{{ item }}"
+        dest: "{{ traefik_tmp_dir.path }}//traefik/plugins-local/src/local/cert-whitelist/{{ item }}"
+        owner: "traefik"
+        group: "traefik"
+        mode: '640'
+      become: true
+      changed_when: false
+      with_items:
+        - "go.mod"
+        - "main.go"
+        - ".traefik.yml"
+
+    - name: Deploy traefik conf
+      ansible.builtin.template:
+        src: "traefik.yml.j2"
+        dest: "{{ traefik_tmp_dir.path }}/traefik/etc/traefik.yml"
+        owner: "traefik"
+        group: "traefik"
+        mode: '640'
+      become: true
+      changed_when: false
+
+    - name: Copy traefik ssl certificate with authorities
+      ansible.builtin.copy:
+        content: |
+          {{ lookup('file', 'files/generated/' +  traefik.certificates.server.name | default(traefik.certificates.server.common_name) + '.crt') }}
+          {{ lookup('file', 'files/generated/' +  traefik.certificates.authority.name | default(traefik.certificates.authority.common_name) + '.crt') }}
+        dest: "{{ traefik_tmp_dir.path }}/traefik/etc/ssl/{{ traefik.certificates.server.name | default(traefik.certificates.server.common_name) }}.pem"
+        owner: "traefik"
+        group: "traefik"
+        mode: '640'
+      become: true
+      changed_when: false
+
+    - name: Copy traefik ssl private key and authorities
+      ansible.builtin.copy:
+        src: "generated/{{ item }}"
+        dest: "{{ traefik_tmp_dir.path }}/traefik/etc/ssl/"
+        owner: "traefik"
+        group: "traefik"
+        mode: '640'
+      with_items:
+        - "{{ traefik.certificates.authority.name | default(traefik.certificates.authority.common_name) }}.crt"
+        - "{{ traefik.certificates.server.name | default(traefik.certificates.server.common_name) }}.key"
+      become: true
+      changed_when: false
+
+    - name: Extract client certificates info
+      community.crypto.x509_certificate_info:
+        content: "{{ lookup('file', 'files/generated/' + item + '.crt') }}"
+      with_items: "{{ traefik.certificates.clients }}"
+      run_once: true
+      register: client_certs_info
+
+    - name: Create allowed fingerprint fact
+      ansible.builtin.set_fact:
+        allowed_certificates: >-
+          {%- set _allowed_certificates = [] -%}
+          {%- for cert in client_certs_info.results -%}
+            {{ _allowed_certificates.append({'common_name': cert.subject.commonName, 'sha256': cert.fingerprints.sha256 | replace(':', '')}) }}
+          {%- endfor -%}
+          {{ _allowed_certificates }}
+      run_once: true
+
+    - name: Deploy conf.d files
+      ansible.builtin.template:
+        src: "conf.d/{{ item }}"
+        dest: "{{ traefik_tmp_dir.path }}/traefik/etc/conf.d/{{ item | splitext | first }}"
+        owner: "traefik"
+        group: "traefik"
+        mode: '640'
+      become: true
+      changed_when: false
+      with_items:
+        - "ssl.yml.j2"
+        - "mtls.yml.j2"
+        - "dashboard.yml.j2"
+        - "middlewares.yml.j2"
+
+    - name: Sync traefik folder
+      ansible.posix.synchronize:
+        src: "{{ traefik_tmp_dir.path }}/traefik/"
+        dest: "/opt/traefik/"
+        delete: true
+        owner: true
+        group: true
+        perms: true
+        copy_links: false
+        links: true
+        checksum: true
+        times: false
+        rsync_opts:
+          - "--exclude=bin"
+          - "--exclude=logs"
+      delegate_to: "{{ inventory_hostname }}"
+      become: true
+      notify:
+        - Restart traefik
+
+  always:
+    - name: Delete Temp folder
+      ansible.builtin.file:
+        state: absent
+        path: "{{ traefik_tmp_dir.path }}"
+      changed_when: false
+      when: traefik_tmp_dir is defined
+      become: true

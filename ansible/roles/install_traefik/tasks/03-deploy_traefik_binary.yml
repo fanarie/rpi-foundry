@@ -1,0 +1,48 @@
+---
+- name: Create traefik folders infrastruture
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "traefik"
+    group: "traefik"
+    mode: '750'
+  become: true
+  with_items:
+    - "/opt/traefik"
+    - "/opt/traefik/bin"
+    - "/opt/traefik/logs"
+  notify:
+    - Restart traefik
+
+- name: Get traefik archive
+  block:
+    - name: Create temp folder
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: "traefik"
+      register: traefik_tmp_dir
+      changed_when: false
+
+    - name: Download file from repository
+      ansible.builtin.get_url:
+        url: "{{ traefik_binary }}"
+        dest: "{{ traefik_tmp_dir .path }}/traefik.tar.gz"
+      changed_when: false
+
+    - name: Unarchive traefik bin from archive
+      ansible.builtin.unarchive:
+        src: "{{ traefik_tmp_dir .path }}/traefik.tar.gz"
+        dest: "/opt/traefik/bin"
+        remote_src: true
+        owner: "traefik"
+        group: "traefik"
+        mode: '750'
+      become: true
+  always:
+    - name: Create Temp folder
+      ansible.builtin.file:
+        state: absent
+        path: "{{ traefik_tmp_dir.path }}"
+      changed_when: false
+      when: traefik_tmp_dir is defined
+      become: true

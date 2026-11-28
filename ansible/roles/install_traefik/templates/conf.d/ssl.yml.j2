@@ -1,0 +1,5 @@
+---
+tls:
+  certificates:
+    - certFile: "/opt/traefik/etc/ssl/{{ traefik.certificates.server.name | default(traefik.certificates.server.common_name) }}.pem"
+      keyFile: "/opt/traefik/etc/ssl/{{ traefik.certificates.server.name | default(traefik.certificates.server.common_name) }}.key"

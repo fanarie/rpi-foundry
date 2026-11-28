@@ -1,0 +1,9 @@
+---
+- name: Create traefik user
+  ansible.builtin.user:
+    name: "traefik"
+    comment: "traefik user"
+    shell: "/usr/sbin/nologin"
+    groups: []
+    create_home: true
+  become: true

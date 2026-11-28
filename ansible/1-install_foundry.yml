@@ -1,5 +1,6 @@
 ---
 - name: Install foundry
-  hosts: server
+  hosts: all
+  gather_facts: false
   roles:
     - install_foundry

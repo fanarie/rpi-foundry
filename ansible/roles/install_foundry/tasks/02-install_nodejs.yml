@@ -1,15 +1,14 @@
 ---
-- name: Add keyring for nodejs
-  ansible.builtin.apt_key:
-    url: "{{ node_repo_signature }}"
-    keyring: "/etc/apt/trusted.gpg.d/{{ node_repo_signature_gpg }}"
-  become: true
-
-- name: Create sources list file for nodejs
-  ansible.builtin.apt_repository:
-    filename: "nodejs"
-    repo: "deb [signed-by=/etc/apt/trusted.gpg.d/{{ node_repo_signature_gpg }}] {{ node_repo }} {{ node_distribution_release\
-         \ }} {{ node_distribution_source }}"
+- name: Add NodeJS repo using key from URL.
+  ansible.builtin.deb822_repository:
+    name: nodejs
+    types: deb
+    uris: "{{ node_repo }}"
+    signed_by: "{{ node_repo_signature }}"
+    components: "{{ node_components }}"
+    suites: "{{ node_suites }}"
+    state: present
+    enabled: true
   become: true
 
 - name: Install nodejs

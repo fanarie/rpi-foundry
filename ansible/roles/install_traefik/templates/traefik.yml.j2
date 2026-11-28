@@ -1,0 +1,55 @@
+---
+experimental:
+  localPlugins:
+    cert-whitelist:
+      moduleName: "local/cert-whitelist"
+
+entrypoints:
+  websecure:
+    address: "0.0.0.0:{{ traefik.port }}"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "{{ ansible_facts["default_ipv4"].network }}/{{ ansible_facts["default_ipv4"].prefix }}"
+    http:
+      tls:
+        options: default
+tls:
+  options:
+    default:
+      sniStrict: true
+
+providers:
+  file:
+    directory: "/opt/traefik/etc/conf.d"
+    watch: true
+
+api:
+  dashboard: true
+
+log:
+  filePath: "/opt/traefik/logs/traefik.log"
+  format: common
+  level: INFO
+
+  maxSize: 10
+  maxAge: 7
+  maxBackups: 3
+
+accessLog:
+  filePath: "/opt/traefik/logs/access.log"
+  format: common
+  bufferingSize: 100
+  filters:
+    statusCodes:
+      - "200"
+      - "400-404"
+      - "500-503"
+  fields:
+    names:
+      ClientUsername: drop
+    headers:
+      defaultMode: keep
+      names:
+        User-Agent: redact
+        Content-Type: keep

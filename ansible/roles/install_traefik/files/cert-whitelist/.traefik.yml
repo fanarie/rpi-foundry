@@ -1,0 +1,12 @@
+displayName: "Client Certificate Whitelist Middleware"
+
+summary: "Filter on client certificate fingerprints"
+description: "This middleware extracts client certificate fingerprints during mTLS handshakes and validates them against an allowed list."
+
+type: "middleware"
+import: "local/cert-whitelist"
+
+testData:
+  allowedFingerprints:
+    - "a3e21b0cbfed8952757e923e9283030e4167ab38bbe91ebf058356e5906b87fa"
+    - "4370ce5376561d574874af3b9edff31ee2c657f00705921ec050f7ec23e695fa"
