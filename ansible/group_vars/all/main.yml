@@ -1,37 +1,30 @@
 ---
-domain_name: "domain.local"
-fqdn: "{{ hostname }}.{{ domain_name }}"
-internal_host: "{{ fqdn }}"
-external_hosts:
-  - "my.host.fr"
+domain_name: "me.local"
+internal_host: "foundry.{{ domain_name }}"
+external_host: "external.domain.fr"
 
 autostart: true
 
 foundry:
-  version: "12.331"
-  port: 30000 
+  version: "14.371"
+  port: 30000
 
-homebrewery:
-  version: "3.14.2"
-  port: 8000
-  mongodb:
-    port: 27017
-
-caddy:
+traefik:
   port: 1337
 
   certificates:
     authority:
         name: "{{ domain_name }}"
-        common_name: "Yggdrasil Certificate Authority"
-        state: "MIDGARD"
-        organization: "YGGDRASIL"
-        organizational_unit: "YGGDRASIL.LOCAL"
+        common_name: "My Certificate Authority"
+        state: "FR"
+        organization: "ME"
+        organizational_unit: "ME.LOCAL"
 
     server:
         common_name: "{{ internal_host }}"
-        subject_atl_names: "{{ ( [ 'DNS:*.' + domain_name ] ) + ( [ 'DNS:' ] | product( external_hosts | default([]) )\
-                          \ | map('join') | list ) }}"
+        subject_atl_names:
+          - "DNS:*.{{ domain_name }}"
+          - "DNS:{{ external_host }}"
 
     clients:
       - "admin"

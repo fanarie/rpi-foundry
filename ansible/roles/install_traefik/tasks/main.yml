@@ -1,0 +1,16 @@
+---
+- name: Load needed facts
+  ansible.builtin.setup:
+    filter:
+      - 'ansible_default_ipv4'
+
+- name: Include 01-generate_local_certificates task
+  ansible.builtin.include_tasks: "01-generate_local_certificates.yml"
+- name: Include create_traefik_user task
+  ansible.builtin.include_tasks: "02-create_traefik_user.yml"
+- name: Include deploy_traefik_binary task
+  ansible.builtin.include_tasks: "03-deploy_traefik_binary.yml"
+- name: Include deploy_traefik_conf task
+  ansible.builtin.include_tasks: "04-deploy_traefik_configs.yml"
+- name: Include deploy_traefik_service task
+  ansible.builtin.include_tasks: "05-deploy_traefik_service.yml"

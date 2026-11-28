@@ -1,0 +1,11 @@
+---
+http:
+  routers:
+    api-dashboard:
+      rule: "Host(`traefik.local`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`))"
+      entryPoints:
+        - websecure
+      tls: {}
+      service: "api@internal"
+      middlewares:
+        - "internal-ip-whitelist"

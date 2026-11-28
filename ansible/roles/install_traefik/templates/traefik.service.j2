@@ -1,0 +1,26 @@
+[Unit]
+Description=Traefik Reverse Proxy
+Documentation=https://traefik.io
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=traefik
+Group=traefik
+
+WorkingDirectory=/opt/traefik
+ExecStart=/opt/traefik/bin/traefik --configfile=/opt/traefik/etc/traefik.yml
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=16384
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/opt/traefik/logs
+# CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

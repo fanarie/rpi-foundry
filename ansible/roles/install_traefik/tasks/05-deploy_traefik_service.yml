@@ -1,0 +1,26 @@
+---
+- name: Deploy traefik SystemD template
+  ansible.builtin.template:
+    src: "traefik.service.j2"
+    dest: "/etc/systemd/system/traefik.service"
+    owner: "root"
+    group: "root"
+    mode: '644'
+  become: true
+  notify:
+    - Restart traefik
+
+- name: Enable traefik service
+  ansible.builtin.systemd_service:
+    name: "traefik.service"
+    enabled: "{{ traefik.autostart | default(autostart) }}"
+    daemon_reload: true
+    masked: false
+  become: true
+
+- name: Start traefik service
+  ansible.builtin.systemd_service:
+    name: "traefik.service"
+    state: "started"
+  register: traefik_start
+  become: true

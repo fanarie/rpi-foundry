@@ -1,0 +1,35 @@
+---
+tls:
+  options:
+    ca-validation:
+      clientAuth:
+        clientAuthType: RequireAndVerifyClientCert
+        caFiles:
+          - "/opt/traefik/etc/ssl/{{ traefik.certificates.authority.name | default(traefik.certificates.authority.common_name) }}.crt"
+
+http:
+  routers:
+    internal-app:
+      rule: "Host(`{{ internal_host }}`) || Host(`localhost`)"
+      entrypoints:
+        - websecure
+      service: "foundry"
+      tls: {}
+      middlewares:
+        - "internal-ip-whitelist"
+
+    external-app:
+      rule: "Host(`{{ external_host }}`)"
+      entrypoints:
+        - websecure
+      service: "foundry"
+      tls:
+        options: "ca-validation"
+      middlewares:
+        - "whitelist-filter"
+
+  services:
+    foundry:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:{{ foundry.port }}"

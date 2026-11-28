@@ -1,0 +1,7 @@
+---
+- name: Restart traefik
+  ansible.builtin.systemd_service:
+    name: "traefik.service"
+    state: "restarted"
+  when: traefik_start is not changed
+  become: true
